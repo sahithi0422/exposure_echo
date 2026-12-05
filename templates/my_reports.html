@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}My reports — ExposureEcho{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container page-head-inner">
+    <div>
+      <p class="eyebrow">Citizen dashboard</p>
+      <h1>My reports</h1>
+      <p class="page-lead">All the environmental observations you have submitted, newest first.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('new_report') }}">+ New report</a>
+  </div>
+</section>
+
+<section class="section section-dashboard">
+  <div class="container">
+    {% if reports %}
+      <div class="panel table-panel">
+        <div class="table-toolbar">
+          <div>
+            <h2>{{ reports|length }} report{{ '' if reports|length == 1 else 's' }}</h2>
+            <p>Only you and administrators can see the details of these reports.</p>
+          </div>
+          <label class="search-field">
+            <span>Search</span>
+            <input type="search" id="table-search" placeholder="Filter by category or status…" aria-label="Search reports">
+          </label>
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table" id="report-table">
+            <thead>
+              <tr>
+                <th>Report</th>
+                <th>Category</th>
+                <th>Location</th>
+                <th>Submitted</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for report in reports %}
+                <tr>
+                  <td>
+                    <div class="table-title">#{{ report.report_id }}</div>
+                    <div class="table-sub">{{ report.description[:90] }}{% if report.description|length > 90 %}…{% endif %}</div>
+                    {% if report.is_demo %}<span class="badge badge-demo">Synthetic demo</span>{% endif %}
+                  </td>
+                  <td><span class="badge category-badge">{{ report.category }}</span></td>
+                  <td><span class="mono">{{ "%.3f"|format(report.latitude) }}, {{ "%.3f"|format(report.longitude) }}</span></td>
+                  <td><span class="nowrap">{{ report.created_at|pretty_datetime }}</span></td>
+                  <td><span class="badge status-{{ report.status|lower|replace(' ', '-') }}">{{ report.status }}</span></td>
+                  <td><a class="btn btn-sm btn-secondary" href="{{ url_for('report_detail', report_id=report.report_id) }}">View</a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p class="table-empty" id="table-empty" hidden>No reports match your search.</p>
+      </div>
+    {% else %}
+      <div class="panel empty-state empty-large">
+        <div class="empty-mark">EE</div>
+        <h2>You have not submitted any reports yet</h2>
+        <p>Start with something you have noticed nearby — smoke, noise, dust, waste or water concerns.</p>
+        <a class="btn btn-primary btn-lg" href="{{ url_for('new_report') }}">Report an environmental concern</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+{% endblock %}

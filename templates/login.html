@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Log in — ExposureEcho{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+  <div class="container auth-grid">
+    <aside class="auth-aside">
+      <p class="eyebrow eyebrow-light">Welcome back</p>
+      <h2>Pick up where the community left off.</h2>
+      <p>Log in to submit new observations, review your report history and see how your reports are progressing.</p>
+      <ul class="auth-points">
+        <li><span></span> Citizens see and manage their own reports.</li>
+        <li><span></span> Administrators can review every report and update its status.</li>
+        <li><span></span> Public map data never includes personal details.</li>
+      </ul>
+      <div class="auth-quote">
+        “One report is an observation. Many nearby reports become a signal worth investigating.”
+      </div>
+    </aside>
+
+    <div class="auth-card">
+      <div class="auth-head">
+        <h1>Log in to ExposureEcho</h1>
+        <p>Use the email and password for your account.</p>
+      </div>
+
+      <form method="post" novalidate class="form-stack">
+        {{ form.hidden_tag() }}
+        <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+
+        <div class="field">
+          {{ form.email.label }}
+          {{ form.email(class="input", placeholder="you@example.com", autocomplete="email") }}
+          {% for error in form.email.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+
+        <div class="field">
+          {{ form.password.label }}
+          {{ form.password(class="input", placeholder="Your password", autocomplete="current-password") }}
+          {% for error in form.password.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+
+        {{ form.submit(class="btn btn-primary btn-block btn-lg") }}
+      </form>
+
+      <p class="auth-switch">New to ExposureEcho? <a href="{{ url_for('register') }}">Create an account</a></p>
+      <p class="form-hint form-hint-centre">Administrator accounts are created with <code>flask --app app create-admin</code>.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

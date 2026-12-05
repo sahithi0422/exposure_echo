@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}My dashboard — ExposureEcho{% endblock %}
+
+{% block content %}
+<section class="dashboard-hero">
+  <div class="container dashboard-hero-inner">
+    <div>
+      <p class="eyebrow eyebrow-light">Citizen dashboard</p>
+      <h1>Welcome back, {{ current_user.name }}.</h1>
+      <p>Every observation you add helps connect the dots for your neighbourhood.</p>
+    </div>
+    <a class="btn btn-primary btn-lg" href="{{ url_for('new_report') }}">+ Submit a new report</a>
+  </div>
+</section>
+
+<section class="section section-dashboard">
+  <div class="container">
+    <div class="stat-grid stat-grid-4">
+      <article class="stat-card">
+        <span class="stat-label">Total reports</span>
+        <strong data-count="{{ counts.total }}">{{ counts.total }}</strong>
+        <span class="stat-foot">Submitted by you</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Pending</span>
+        <strong data-count="{{ counts.pending }}">{{ counts.pending }}</strong>
+        <span class="stat-foot">Awaiting review</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Under review</span>
+        <strong data-count="{{ counts.under_review }}">{{ counts.under_review }}</strong>
+        <span class="stat-foot">Being assessed</span>
+      </article>
+      <article class="stat-card stat-card-good">
+        <span class="stat-label">Resolved</span>
+        <strong data-count="{{ counts.resolved }}">{{ counts.resolved }}</strong>
+        <span class="stat-foot">Closed by an admin</span>
+      </article>
+    </div>
+
+    <div class="dashboard-grid">
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Recent activity</p>
+            <h2>Your latest reports</h2>
+          </div>
+          <a class="text-link" href="{{ url_for('my_reports') }}">View all reports →</a>
+        </div>
+
+        {% if recent %}
+          <div class="report-list">
+            {% for report in recent %}
+              <a class="report-item" href="{{ url_for('report_detail', report_id=report.report_id) }}">
+                <div class="report-item-main">
+                  <div class="report-item-top">
+                    <span class="badge category-badge">{{ report.category }}</span>
+                    <span class="badge status-{{ report.status|lower|replace(' ', '-') }}">{{ report.status }}</span>
+                    {% if report.is_demo %}<span class="badge badge-demo">Synthetic demo</span>{% endif %}
+                  </div>
+                  <p class="report-item-text">{{ report.description[:150] }}{% if report.description|length > 150 %}…{% endif %}</p>
+                  <div class="report-meta">
+                    <span>{{ report.created_at|pretty_datetime }}</span>
+                    <span>{{ "%.3f"|format(report.latitude) }}, {{ "%.3f"|format(report.longitude) }}</span>
+                    <span>{{ report.classification_source }}</span>
+                  </div>
+                </div>
+                <span class="report-arrow" aria-hidden="true">→</span>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-mark">EE</div>
+            <h3>No reports yet</h3>
+            <p>Your first observation can be the start of a useful neighbourhood signal.</p>
+            <a class="btn btn-primary" href="{{ url_for('new_report') }}">Report an environmental concern</a>
+          </div>
+        {% endif %}
+      </section>
+
+      <aside class="dashboard-side">
+        <div class="panel side-panel">
+          <p class="eyebrow">Your impact</p>
+          <h3>{{ counts.total }} observation{{ '' if counts.total == 1 else 's' }} added</h3>
+          <p class="side-copy">Reports become more useful when they sit alongside observations from neighbours.</p>
+          <div class="mini-meter">
+            <div class="mini-meter-row">
+              <span>Resolved</span>
+              <span>{{ counts.resolved }}/{{ counts.total if counts.total else 0 }}</span>
+            </div>
+            <div class="meter"><i style="width: {{ ((counts.resolved / counts.total * 100) if counts.total else 0)|round(0) }}%"></i></div>
+          </div>
+          <ul class="quick-links">
+            <li><a href="{{ url_for('map_page') }}">Explore the community map <span>→</span></a></li>
+            <li><a href="{{ url_for('new_report') }}">Submit another report <span>→</span></a></li>
+            <li><a href="{{ url_for('my_reports') }}">Review all my reports <span>→</span></a></li>
+          </ul>
+        </div>
+
+        <div class="panel side-panel note-panel">
+          <p class="eyebrow">Remember</p>
+          <p>AI categories and potential hotspots are starting points for investigation — not confirmed pollution measurements.</p>
+          <a class="text-link" href="{{ url_for('index') }}#about">Read the scientific limits →</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+{% endblock %}

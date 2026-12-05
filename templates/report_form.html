@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}New report — ExposureEcho{% endblock %}
+
+{% block head_extra %}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container page-head-inner">
+    <div>
+      <p class="eyebrow">Report an environmental concern</p>
+      <h1>Document what you observed</h1>
+      <p class="page-lead">
+        Give as much detail as you can. Choose the location by clicking the map,
+        using your current position, or entering coordinates manually.
+      </p>
+    </div>
+    <span class="page-badge">Takes about 2 minutes</span>
+  </div>
+</section>
+
+<section class="section section-form">
+  <div class="container form-layout">
+    <div class="panel form-panel">
+      <form method="post" enctype="multipart/form-data" novalidate class="form-stack" id="report-form">
+        {{ form.hidden_tag() }}
+
+        <div class="field">
+          <div class="label-row">
+            {{ form.description.label }}
+            <span class="char-count"><span id="char-count">0</span>/2000</span>
+          </div>
+          {{ form.description(class="input textarea", rows="7", placeholder="e.g. Thick smoke is coming from a row of vehicles parked near the main road every morning. The smell is strong and it is hard to breathe while walking past.", maxlength="2000", id="description") }}
+          {% for error in form.description.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          <p class="form-hint">Describe what you saw, smelled or heard, and when it happened. Do not include personal details about other people.</p>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="category">Category <span class="optional">optional</span></label>
+          {{ form.category(class="input select", id="category") }}
+          <p class="form-hint">Leave as “Classify automatically” to let Gemini or the keyword fallback choose. Selecting a category overrides the AI suggestion.</p>
+          {% for error in form.category.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            {{ form.latitude.label }}
+            {{ form.latitude(class="input", placeholder="e.g. 12.9716", step="any", id="latitude") }}
+            {% for error in form.latitude.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="field">
+            {{ form.longitude.label }}
+            {{ form.longitude(class="input", placeholder="e.g. 77.5946", step="any", id="longitude") }}
+            {% for error in form.longitude.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          </div>
+        </div>
+
+        <div class="field">
+          {{ form.image.label }}
+          {{ form.image(class="input file-input", accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp", id="image") }}
+          {% for error in form.image.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          <p class="form-hint">JPG, JPEG, PNG or WEBP · maximum 5 MB. Photos are stored privately and are visible only to you and administrators. Photos are not sent to Gemini.</p>
+        </div>
+
+        <div class="notice notice-soft">
+          <strong>Before you submit:</strong> ExposureEcho records community observations.
+          It does not measure pollution levels or confirm that pollution is present.
+        </div>
+
+        <div class="form-actions">
+          {{ form.submit(class="btn btn-primary btn-lg") }}
+          <a class="btn btn-ghost btn-lg" href="{{ url_for('user_dashboard') }}">Cancel</a>
+        </div>
+      </form>
+    </div>
+
+    <aside class="location-panel">
+      <div class="panel map-panel">
+        <div class="map-panel-head">
+          <div>
+            <p class="eyebrow">Step 2</p>
+            <h2>Choose the location</h2>
+          </div>
+          <button type="button" class="btn btn-sm btn-secondary" id="use-location">Use my location</button>
+        </div>
+        <div
+          id="location-map"
+          class="map map-picker"
+          data-lat="{{ form.latitude.data if form.latitude.data is not none else '' }}"
+          data-lng="{{ form.longitude.data if form.longitude.data is not none else '' }}"
+        ></div>
+        <p class="location-status" id="location-status">Click anywhere on the map to drop a pin.</p>
+        <div class="selected-location">
+          <div><span>Latitude</span><strong id="display-lat">—</strong></div>
+          <div><span>Longitude</span><strong id="display-lng">—</strong></div>
+        </div>
+        <p class="form-hint">Approximate public map coordinates are rounded to about 110 m for privacy. Exact coordinates are used internally for hotspot detection.</p>
+      </div>
+
+      <div class="panel tip-panel">
+        <h3>What makes a useful report?</h3>
+        <ul class="tip-list">
+          <li>Say what you observed, not who was responsible.</li>
+          <li>Mention when it happens — morning traffic, late night, after rain.</li>
+          <li>Place the pin as close as safely possible to the concern.</li>
+          <li>Add a photo only from a public, safe position.</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="{{ url_for('static', filename='js/report.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block title %}ExposureEcho — Giving communities a voice{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-glow hero-glow-a" aria-hidden="true"></div>
+  <div class="hero-glow hero-glow-b" aria-hidden="true"></div>
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow eyebrow-light"><span class="pulse-dot"></span> Community environmental intelligence</p>
+      <h1>Giving communities a voice. <span class="hero-accent">Revealing the signals</span> our environment leaves behind.</h1>
+      <p class="hero-lead">
+        ExposureEcho turns everyday neighbourhood observations — smoke, dirty water,
+        noise, dust and illegal dumping — into organised, map-based insight that
+        communities and administrators can act on together.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('new_report') }}">Report an Environmental Concern</a>
+        <a class="btn btn-outline-light btn-lg" href="{{ url_for('map_page') }}">Explore the map</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <strong data-count="{{ stats.reports }}">{{ stats.reports }}</strong>
+          <span>Community reports</span>
+        </div>
+        <div class="hero-stat">
+          <strong data-count="{{ stats.contributors }}">{{ stats.contributors }}</strong>
+          <span>Contributors</span>
+        </div>
+        <div class="hero-stat">
+          <strong data-count="{{ stats.hotspots }}">{{ stats.hotspots }}</strong>
+          <span>Potential hotspots</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <div class="signal-panel">
+        <div class="signal-panel-head">
+          <span class="signal-kicker">Community signal snapshot</span>
+          <span class="live-pill"><span></span>Live</span>
+        </div>
+        <div class="signal-map">
+          <div class="echo-ring echo-ring-1"></div>
+          <div class="echo-ring echo-ring-2"></div>
+          <div class="echo-ring echo-ring-3"></div>
+          <span class="signal-pin pin-a"></span>
+          <span class="signal-pin pin-b"></span>
+          <span class="signal-pin pin-c"></span>
+          <span class="signal-centre"></span>
+        </div>
+        <div class="signal-rows">
+          <div class="signal-row">
+            <span class="signal-tag tag-air">Air</span>
+            <span class="signal-bar"><i style="width: 74%"></i></span>
+            <span class="signal-value">{{ stats.reports }} reports</span>
+          </div>
+          <div class="signal-row">
+            <span class="signal-tag tag-noise">Noise</span>
+            <span class="signal-bar"><i style="width: 52%"></i></span>
+            <span class="signal-value">nearby signals</span>
+          </div>
+          <div class="signal-row">
+            <span class="signal-tag tag-waste">Waste</span>
+            <span class="signal-bar"><i style="width: 38%"></i></span>
+            <span class="signal-value">clustered</span>
+          </div>
+        </div>
+        <p class="signal-caption">Illustrative interface preview · community observations only</p>
+      </div>
+      <div class="floating-chip chip-one">AI-assisted triage</div>
+      <div class="floating-chip chip-two">Privacy-aware map</div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-categories">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">What people report</p>
+      <h2>Six everyday signals worth noticing</h2>
+      <p class="section-lead">
+        Report what you see, smell or hear. ExposureEcho organises each observation
+        into a clear category so patterns become easier to see.
+      </p>
+    </div>
+
+    <div class="category-grid">
+      <article class="category-card">
+        <span class="category-icon icon-air">AP</span>
+        <h3>Air Pollution</h3>
+        <p>Smoke, exhaust fumes, burning waste or unusual haze in the air.</p>
+      </article>
+      <article class="category-card">
+        <span class="category-icon icon-water">WP</span>
+        <h3>Water Pollution</h3>
+        <p>Sewage, wastewater, foam, discolouration or dumping near water bodies.</p>
+      </article>
+      <article class="category-card">
+        <span class="category-icon icon-noise">NP</span>
+        <h3>Noise Pollution</h3>
+        <p>Loud speakers, honking, drilling or persistent construction noise.</p>
+      </article>
+      <article class="category-card">
+        <span class="category-icon icon-dust">DP</span>
+        <h3>Dust Pollution</h3>
+        <p>Cement dust, road dust, stone-cutting debris or visible particulate clouds.</p>
+      </article>
+      <article class="category-card">
+        <span class="category-icon icon-waste">WD</span>
+        <h3>Waste Dumping</h3>
+        <p>Garbage piles, plastic waste, open dumping or overflowing bins.</p>
+      </article>
+      <article class="category-card">
+        <span class="category-icon icon-other">OT</span>
+        <h3>Other Concerns</h3>
+        <p>Anything environmental that does not fit neatly into the categories above.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-about" id="about">
+  <div class="container split-grid">
+    <div class="split-copy">
+      <p class="eyebrow">Why ExposureEcho</p>
+      <h2>Scattered observations become shared awareness</h2>
+      <p>
+        One complaint can feel isolated. Several reports from the same street,
+        within the same week, tell a stronger story. ExposureEcho connects those
+        dots using geography and time — then shows them on a map everyone can
+        understand.
+      </p>
+      <ul class="check-list">
+        <li><span>01</span> Citizens submit descriptions, a location and an optional photo.</li>
+        <li><span>02</span> AI or simple keyword rules suggest a category and summary.</li>
+        <li><span>03</span> Nearby reports in a 7-day window form a potential hotspot.</li>
+        <li><span>04</span> Administrators review the signals and update their status.</li>
+      </ul>
+    </div>
+    <aside class="limit-card">
+      <div class="limit-icon">!</div>
+      <h3>Important scientific limits</h3>
+      <p>ExposureEcho does <strong>not</strong> measure or scientifically confirm pollution.</p>
+      <ul>
+        <li>No direct measurement of air, water or noise levels.</li>
+        <li>No replacement for sensors, laboratories or official inspections.</li>
+        <li>No health diagnosis or medical advice.</li>
+        <li>AI categories are suggestions, not verified findings.</li>
+      </ul>
+      <p class="limit-quote">
+        “Potential hotspots are based on community-submitted observations and require
+        further investigation. They are not scientifically verified pollution measurements.”
+      </p>
+    </aside>
+  </div>
+</section>
+
+<section class="section section-how" id="how-it-works">
+  <div class="container">
+    <div class="section-head section-head-centre">
+      <p class="eyebrow">How it works</p>
+      <h2>Four simple steps from observation to action</h2>
+    </div>
+    <div class="steps-grid">
+      <article class="step-card">
+        <span class="step-number">01</span>
+        <h3>Observe &amp; report</h3>
+        <p>Describe the concern, drop a pin on the map or use your current location, and add a photo if it helps.</p>
+      </article>
+      <article class="step-card">
+        <span class="step-number">02</span>
+        <h3>AI-assisted triage</h3>
+        <p>Gemini — or an explainable keyword fallback — suggests a category, a short summary and keywords.</p>
+      </article>
+      <article class="step-card">
+        <span class="step-number">03</span>
+        <h3>Pattern detection</h3>
+        <p>Nearby reports from multiple contributors inside the time window are grouped into potential hotspots.</p>
+      </article>
+      <article class="step-card">
+        <span class="step-number">04</span>
+        <h3>Review &amp; respond</h3>
+        <p>Administrators assess reports, update statuses and use the map to prioritise further investigation.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-impact">
+  <div class="container">
+    <div class="impact-head">
+      <p class="eyebrow eyebrow-light">Social impact</p>
+      <h2>Built around people, not sensors</h2>
+      <p>Community knowledge is a starting point. ExposureEcho helps it travel further and arrive with context.</p>
+    </div>
+    <div class="impact-grid">
+      <article class="impact-card">
+        <span class="impact-mark">A voice</span>
+        <h3>Every street can be heard</h3>
+        <p>A simple form gives residents a consistent way to document what they experience day after day.</p>
+      </article>
+      <article class="impact-card">
+        <span class="impact-mark">A pattern</span>
+        <h3>Signals become visible</h3>
+        <p>Distance and time turn isolated reports into a clearer picture of where concerns are clustering.</p>
+      </article>
+      <article class="impact-card">
+        <span class="impact-mark">A start</span>
+        <h3>Investigation gets a map</h3>
+        <p>Administrators can prioritise places for inspection, follow-up and community conversation.</p>
+      </article>
+    </div>
+    <p class="impact-disclaimer">
+      ExposureEcho supports community participation and triage. It does not replace official
+      environmental monitoring, inspections or scientific measurement.
+    </p>
+  </div>
+</section>
+
+<section class="section section-cta">
+  <div class="container cta-card">
+    <div>
+      <p class="eyebrow">Your neighbourhood matters</p>
+      <h2>See something? Add it to the map.</h2>
+      <p>One report takes less than two minutes. Several voices make the signal stronger.</p>
+    </div>
+    <div class="cta-actions">
+      <a class="btn btn-primary btn-lg" href="{{ url_for('new_report') }}">Report an Environmental Concern</a>
+      {% if not current_user.id %}
+        <a class="btn btn-secondary btn-lg" href="{{ url_for('register') }}">Create a free account</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

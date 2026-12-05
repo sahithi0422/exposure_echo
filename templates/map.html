@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Explore map — ExposureEcho{% endblock %}
+
+{% block head_extra %}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
+{% block content %}
+<section class="page-head page-head-map">
+  <div class="container page-head-inner">
+    <div>
+      <p class="eyebrow">Community map</p>
+      <h1>Explore environmental signals</h1>
+      <p class="page-lead">
+        Public reports and potential hotspots based on community observations.
+        Locations are shown with privacy-aware approximate coordinates.
+      </p>
+    </div>
+    <div class="map-head-actions">
+      <label class="select-field">
+        <span>Filter category</span>
+        <select id="category-filter" class="input select">
+          <option value="all">All categories</option>
+          <option value="Air Pollution">Air Pollution</option>
+          <option value="Water Pollution">Water Pollution</option>
+          <option value="Noise Pollution">Noise Pollution</option>
+          <option value="Dust Pollution">Dust Pollution</option>
+          <option value="Waste Dumping">Waste Dumping</option>
+          <option value="Other">Other</option>
+        </select>
+      </label>
+      <a class="btn btn-primary" href="{{ url_for('new_report') }}">+ Add a report</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-map-page">
+  <div class="container map-layout">
+    <aside class="map-sidebar">
+      <div class="map-sidebar-head">
+        <div>
+          <p class="eyebrow">Nearby signals</p>
+          <h2>Community reports</h2>
+        </div>
+        <span class="count-pill" id="map-report-count">0</span>
+      </div>
+
+      <div class="hotspot-summary" id="hotspot-summary" hidden>
+        <span class="hotspot-dot" aria-hidden="true"></span>
+        <div>
+          <strong><span id="hotspot-count">0</span> potential hotspot<span id="hotspot-plural"></span></strong>
+          <p>Further investigation required.</p>
+        </div>
+      </div>
+
+      <div class="map-report-list" id="map-report-list">
+        <div class="list-loading">Loading community reports…</div>
+      </div>
+    </aside>
+
+    <div class="map-main">
+      <div class="map-frame">
+        <div id="map" class="map map-large"></div>
+        <div class="map-error" id="map-tile-error" hidden>
+          <strong>Map tiles could not be loaded.</strong>
+          <span>The report list on the left is still available. Check your internet connection and refresh.</span>
+        </div>
+        <div class="map-legend">
+          <h4>Category colours</h4>
+          <span><i style="background:#b45309"></i>Air</span>
+          <span><i style="background:#2563a6"></i>Water</span>
+          <span><i style="background:#7c3a9e"></i>Noise</span>
+          <span><i style="background:#8a6d3b"></i>Dust</span>
+          <span><i style="background:#4d7c0f"></i>Waste</span>
+          <span><i style="background:#5f6f64"></i>Other</span>
+          <span class="legend-hotspot"><i></i>Potential hotspot</span>
+        </div>
+      </div>
+
+      <div class="notice notice-soft map-notice">
+        <strong>Potential hotspot – further investigation required.</strong>
+        Potential hotspots are based on community-submitted observations and require
+        further investigation. They are not scientifically verified pollution measurements.
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="{{ url_for('static', filename='js/map.js') }}" defer></script>
+{% endblock %}

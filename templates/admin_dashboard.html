@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}Admin dashboard — ExposureEcho{% endblock %}
+
+{% block head_extra %}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
+{% block content %}
+<section class="dashboard-hero dashboard-hero-admin">
+  <div class="container dashboard-hero-inner">
+    <div>
+      <p class="eyebrow eyebrow-light">Administrator dashboard</p>
+      <h1>Community oversight</h1>
+      <p>Review reports, follow potential hotspots and update the status of community observations.</p>
+    </div>
+    <div class="hero-admin-actions">
+      <a class="btn btn-primary" href="{{ url_for('admin_reports') }}">Manage all reports</a>
+      <a class="btn btn-outline-light" href="{{ url_for('map_page') }}">Open public map</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-dashboard">
+  <div class="container">
+    <div class="stat-grid stat-grid-5">
+      <article class="stat-card">
+        <span class="stat-label">Total reports</span>
+        <strong data-count="{{ counts.total }}">{{ counts.total }}</strong>
+        <span class="stat-foot">All submissions</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Pending</span>
+        <strong data-count="{{ counts.pending }}">{{ counts.pending }}</strong>
+        <span class="stat-foot">Awaiting first review</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Under review</span>
+        <strong data-count="{{ counts.under_review }}">{{ counts.under_review }}</strong>
+        <span class="stat-foot">In progress</span>
+      </article>
+      <article class="stat-card stat-card-good">
+        <span class="stat-label">Resolved</span>
+        <strong data-count="{{ counts.resolved }}">{{ counts.resolved }}</strong>
+        <span class="stat-foot">Closed successfully</span>
+      </article>
+      <article class="stat-card stat-card-alert">
+        <span class="stat-label">Potential hotspots</span>
+        <strong data-count="{{ hotspot_count }}">{{ hotspot_count }}</strong>
+        <span class="stat-foot">Further investigation required</span>
+      </article>
+    </div>
+
+    <div class="admin-grid">
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Latest activity</p>
+            <h2>Recent report submissions</h2>
+          </div>
+          <a class="text-link" href="{{ url_for('admin_reports') }}">Manage all →</a>
+        </div>
+
+        {% if recent %}
+          <div class="table-scroll">
+            <table class="data-table table-compact">
+              <thead>
+                <tr>
+                  <th>Report</th>
+                  <th>Category</th>
+                  <th>Submitter</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for report in recent %}
+                  <tr>
+                    <td>
+                      <div class="table-title">#{{ report.report_id }}</div>
+                      <div class="table-sub">{{ report.description[:70] }}{% if report.description|length > 70 %}…{% endif %}</div>
+                      {% if report.is_demo %}<span class="badge badge-demo">Synthetic demo</span>{% endif %}
+                    </td>
+                    <td><span class="badge category-badge">{{ report.category }}</span></td>
+                    <td>{{ report.submitter_name }}</td>
+                    <td><span class="badge status-{{ report.status|lower|replace(' ', '-') }}">{{ report.status }}</span></td>
+                    <td><a class="btn btn-sm btn-secondary" href="{{ url_for('report_detail', report_id=report.report_id) }}">Review</a></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-mark">EE</div>
+            <h3>No reports yet</h3>
+            <p>Community submissions will appear here as they arrive.</p>
+          </div>
+        {% endif %}
+      </section>
+
+      <aside class="admin-side">
+        <div class="panel">
+          <div class="panel-head panel-head-tight">
+            <div>
+              <p class="eyebrow">Signal mix</p>
+              <h2>Reports by category</h2>
+            </div>
+          </div>
+          {% if category_counts %}
+            {% set max_category = (category_counts | map(attribute='total') | max) %}
+            <div class="category-bars">
+              {% for row in category_counts %}
+                <div class="category-bar-row">
+                  <div class="category-bar-label">
+                    <span>{{ row.category }}</span>
+                    <strong>{{ row.total }}</strong>
+                  </div>
+                  <div class="meter"><i style="width: {{ ((row.total / max_category * 100) if max_category else 0)|round(0) }}%"></i></div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="muted">No category data yet.</p>
+          {% endif %}
+          <p class="form-hint">Rejected reports: {{ counts.rejected }}</p>
+        </div>
+
+        <div class="panel hotspot-panel">
+          <div class="panel-head panel-head-tight">
+            <div>
+              <p class="eyebrow">Pattern detection</p>
+              <h2>Potential hotspots</h2>
+            </div>
+          </div>
+          {% if hotspots %}
+            <div class="hotspot-list">
+              {% for spot in hotspots %}
+                <div class="hotspot-item">
+                  <span class="hotspot-dot" aria-hidden="true"></span>
+                  <div>
+                    <strong>{{ spot.report_count }} reports · {{ spot.contributor_count }} contributors</strong>
+                    <p>{{ "%.3f"|format(spot.center_lat) }}, {{ "%.3f"|format(spot.center_lng) }}</p>
+                    <span>{{ spot.categories|join(", ") }}</span>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+            <a class="text-link" href="{{ url_for('map_page') }}">See hotspots on the map →</a>
+          {% else %}
+            <p class="muted">No hotspot currently meets the prototype thresholds. Reports may be too spread out, too old or from too few distinct contributors.</p>
+          {% endif %}
+          <p class="form-hint">Prototype parameters: {{ config.HOTSPOT_MIN_REPORTS }} reports, {{ config.HOTSPOT_MIN_CONTRIBUTORS }} contributors, {{ config.HOTSPOT_RADIUS_M }} m radius, {{ config.HOTSPOT_TIME_WINDOW_DAYS }}-day window. Not scientific thresholds.</p>
+        </div>
+      </aside>
+    </div>
+
+    <section class="panel map-panel admin-map-panel">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Geographic overview</p>
+          <h2>Reports and potential hotspots</h2>
+        </div>
+        <span class="badge badge-soft">Public coordinate precision</span>
+      </div>
+      <div id="map" class="map map-admin"></div>
+      <p class="form-hint">This overview uses the privacy-aware public map layer. Exact report coordinates are available on each report detail page.</p>
+    </section>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="{{ url_for('static', filename='js/map.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+{% endblock %}

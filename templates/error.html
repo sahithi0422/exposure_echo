@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — ExposureEcho{% endblock %}
+
+{% block content %}
+<section class="error-section">
+  <div class="container error-card">
+    <span class="error-code">{{ code }}</span>
+    <h1>{{ title }}</h1>
+    <p>{{ message }}</p>
+    <div class="error-actions">
+      <a class="btn btn-primary" href="{{ url_for('index') }}">Back to home</a>
+      {% if current_user.id %}
+        <a class="btn btn-secondary" href="{{ url_for('admin_dashboard') if current_user.role == 'admin' else url_for('user_dashboard') }}">Go to dashboard</a>
+      {% else %}
+        <a class="btn btn-secondary" href="{{ url_for('login') }}">Log in</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

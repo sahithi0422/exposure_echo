@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Manage reports — ExposureEcho{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container page-head-inner">
+    <div>
+      <p class="eyebrow">Administrator</p>
+      <h1>Manage all reports</h1>
+      <p class="page-lead">Review every community observation, open the full detail page and change report status.</p>
+    </div>
+    <a class="btn btn-secondary" href="{{ url_for('admin_dashboard') }}">← Back to dashboard</a>
+  </div>
+</section>
+
+<section class="section section-dashboard">
+  <div class="container">
+    <div class="panel table-panel">
+      <div class="table-toolbar">
+        <div>
+          <h2>{{ reports|length }} report{{ '' if reports|length == 1 else 's' }}</h2>
+          <p>Pending, under review, resolved and rejected reports are all listed here.</p>
+        </div>
+        <label class="search-field">
+          <span>Search</span>
+          <input type="search" id="table-search" placeholder="Filter by report, citizen or category…" aria-label="Search all reports">
+        </label>
+      </div>
+
+      {% if reports %}
+        <div class="table-scroll">
+          <table class="data-table" id="report-table">
+            <thead>
+              <tr>
+                <th>Report</th>
+                <th>Submitter</th>
+                <th>Category</th>
+                <th>Submitted</th>
+                <th>Status</th>
+                <th>Quick update</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for report in reports %}
+                <tr>
+                  <td>
+                    <div class="table-title">#{{ report.report_id }}</div>
+                    <div class="table-sub">{{ report.description[:80] }}{% if report.description|length > 80 %}…{% endif %}</div>
+                    {% if report.is_demo %}<span class="badge badge-demo">Synthetic demo</span>{% endif %}
+                  </td>
+                  <td>
+                    <div>{{ report.submitter_name }}</div>
+                    <div class="table-sub">{{ report.submitter_email }}</div>
+                  </td>
+                  <td><span class="badge category-badge">{{ report.category }}</span></td>
+                  <td><span class="nowrap">{{ report.created_at|pretty_datetime }}</span></td>
+                  <td><span class="badge status-{{ report.status|lower|replace(' ', '-') }}">{{ report.status }}</span></td>
+                  <td>
+                    <form method="post" action="{{ url_for('update_report_status', report_id=report.report_id) }}" class="status-form">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <select name="status" class="input select select-sm" aria-label="Status for report {{ report.report_id }}">
+                        {% for value, label in status_options %}
+                          <option value="{{ value }}" {% if report.status == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                      </select>
+                      <button type="submit" class="btn btn-sm btn-secondary">Save</button>
+                    </form>
+                  </td>
+                  <td><a class="btn btn-sm btn-ghost" href="{{ url_for('report_detail', report_id=report.report_id) }}">Open</a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p class="table-empty" id="table-empty" hidden>No reports match your search.</p>
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-mark">EE</div>
+          <h3>No reports yet</h3>
+          <p>Submitted reports will appear here for review.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+{% endblock %}
