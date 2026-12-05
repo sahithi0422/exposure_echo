@@ -148,6 +148,35 @@ def _save_image(file_storage):
 # ---------------------------------------------------------------------------
 
 
+def _ensure_bootstrap_admin(app):
+    """Recreate the ADMIN_EMAIL/ADMIN_PASSWORD admin if it is missing.
+
+    This makes the configured admin login permanent: deleting the database,
+    re-running `init-db`, or copying the project to a fresh machine still
+    restores the account on the next start. Credentials live in .env only.
+    """
+    email = (app.config.get("ADMIN_EMAIL") or "").strip().lower()
+    password = app.config.get("ADMIN_PASSWORD") or ""
+    if not email or len(password) < 8:
+        return
+
+    db = get_db()
+    existing = db.execute("SELECT role FROM users WHERE email = ?", (email,)).fetchone()
+    if existing:
+        if existing["role"] != "admin":
+            app.logger.warning(
+                "ADMIN_EMAIL %s belongs to a non-admin account; not promoting it.", email
+            )
+        return
+
+    db.execute(
+        "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'admin')",
+        ("ExposureEcho Administrator", email, generate_password_hash(password)),
+    )
+    db.commit()
+    app.logger.info("Bootstrap administrator ensured for %s.", email)
+
+
 def create_app(test_config=None):
     app = Flask(__name__)
     app.config.from_object(Config)
@@ -172,6 +201,8 @@ def create_app(test_config=None):
     # Create tables automatically on first run (also available as `init-db`).
     with app.app_context():
         init_db()
+        if not app.config.get("TESTING"):
+            _ensure_bootstrap_admin(app)
 
     # ------------------------------------------------------------------
     # Shared helpers
@@ -759,7 +790,13 @@ def create_app(test_config=None):
                 "error.html",
                 code=404,
                 title="Page not found",
-                message="The page or report you were looking for does not exist.",
+                message=(
+                    f"No page exists at {request.path}. Start the server with "
+                    "`python app.py` and use http://127.0.0.1:5000 - opening the "
+                    "project through http://localhost/exposure_echo/ returns a "
+                    "404 because Apache only serves the files, it does not run "
+                    "Flask."
+                ),
             ),
             404,
         )

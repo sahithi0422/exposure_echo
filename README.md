@@ -250,6 +250,25 @@ or set `ADMIN_EMAIL` / `ADMIN_PASSWORD` environment variables. `init-db` is
 non-destructive, so the account and its password are permanent unless you delete
 `instance/exposureecho.db`.
 
+#### Permanent admin login
+
+If both `ADMIN_EMAIL` and `ADMIN_PASSWORD` are present in `.env`, the app
+recreates that administrator automatically on startup whenever it is missing -
+for example after deleting `instance/exposureecho.db`, running `init-db`, or
+moving the project to a new machine (as long as you copy `.env`). Credentials
+are stored hashed in the database and never hard-coded in the source; `.env` is
+excluded from git and from the shareable zip.
+
+Set them in `.env`:
+
+```ini
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=YourStrongPassword
+```
+
+Restart the app after changing these values. To force a new password, run
+`flask --app app reset-admin` (or clear the value and restart).
+
 ### Step 8 — Insert synthetic demonstration data
 
 ```powershell

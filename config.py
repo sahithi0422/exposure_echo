@@ -48,6 +48,15 @@ class Config:
     ALLOWED_IMAGE_EXTENSIONS = {"jpg", "jpeg", "png", "webp"}
 
     # ------------------------------------------------------------------
+    # Bootstrap administrator (optional).
+    # When both values are set, the app recreates this admin account on
+    # startup if it is missing, so the login survives a deleted/reset
+    # database. Keep these in .env only - never commit real credentials.
+    # ------------------------------------------------------------------
+    ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "").strip().lower()
+    ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
+
+    # ------------------------------------------------------------------
     # Gemini (optional). When GEMINI_API_KEY is empty the app silently
     # falls back to the keyword classifier and keeps working.
     # ------------------------------------------------------------------
