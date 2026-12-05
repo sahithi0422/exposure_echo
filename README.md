@@ -234,6 +234,22 @@ flask --app app create-admin
 The command securely prompts for the admin name, email and password (input hidden).
 No administrator password is hard-coded in the source code.
 
+If you forget the admin password, reset it (or create the admin) at any time:
+
+```powershell
+flask --app app reset-admin
+```
+
+You can also run it non-interactively:
+
+```powershell
+flask --app app reset-admin --email admin@example.com --password "YourNewPassword"
+```
+
+or set `ADMIN_EMAIL` / `ADMIN_PASSWORD` environment variables. `init-db` is
+non-destructive, so the account and its password are permanent unless you delete
+`instance/exposureecho.db`.
+
 ### Step 8 — Insert synthetic demonstration data
 
 ```powershell

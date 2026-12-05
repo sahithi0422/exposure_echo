@@ -154,6 +154,9 @@ def create_app(test_config=None):
     if test_config:
         app.config.update(test_config)
 
+    # Accept URLs with or without a trailing slash (e.g. /admin and /admin/).
+    app.url_map.strict_slashes = False
+
     Path(app.config["UPLOAD_FOLDER"]).mkdir(parents=True, exist_ok=True)
     Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
 
@@ -674,6 +677,48 @@ def create_app(test_config=None):
         )
         db.commit()
         click.echo(f"Administrator account created for {email}.")
+
+    @app.cli.command("reset-admin")
+    @click.option("--email", default=None, help="Admin email (or ADMIN_EMAIL env var).")
+    @click.option("--password", default=None, help="New password (or ADMIN_PASSWORD env var).")
+    def reset_admin_command(email, password):
+        """Create an admin, or reset the password of an existing admin.
+
+        Works non-interactively when --email/--password or the ADMIN_EMAIL and
+        ADMIN_PASSWORD environment variables are supplied.
+        """
+        email = (email or os.environ.get("ADMIN_EMAIL") or "").strip().lower()
+        password = password or os.environ.get("ADMIN_PASSWORD") or ""
+        if not email:
+            email = click.prompt("Administrator email").strip().lower()
+        if not password:
+            password = click.prompt(
+                "New password (minimum 8 characters)",
+                hide_input=True,
+                confirmation_prompt=True,
+            )
+        if "@" not in email or "." not in email.split("@")[-1]:
+            raise click.ClickException("Please enter a valid email address.")
+        if len(password) < 8:
+            raise click.ClickException("Password must be at least 8 characters.")
+
+        password_hash = generate_password_hash(password)
+        db = get_db()
+        existing = db.execute("SELECT user_id FROM users WHERE email = ?", (email,)).fetchone()
+        if existing:
+            db.execute(
+                "UPDATE users SET password_hash = ?, role = 'admin' WHERE email = ?",
+                (password_hash, email),
+            )
+            action = "Password reset for existing admin"
+        else:
+            db.execute(
+                "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'admin')",
+                ("ExposureEcho Administrator", email, password_hash),
+            )
+            action = "Administrator account created"
+        db.commit()
+        click.echo(f"{action}: {email}")
 
     @app.cli.command("seed-demo")
     def seed_demo_command():
